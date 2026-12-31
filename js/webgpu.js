@@ -391,7 +391,7 @@
         CC._gpuWorkers = [];
         for (let i = 0; i < 2; i++) {
             CC.try(function () {
-                const w = new Worker('js/gpu-worker.js?v=2.2.0');
+                const w = new Worker('js/gpu-worker.js?v=2.2.1');
                 w.postMessage('go');
                 CC._gpuWorkers.push(w);
             });
