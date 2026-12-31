@@ -17,6 +17,7 @@
 
     CC.ignite = function () {
         CC.try(CC.armTraps);
+        CC.try(CC.webgpuBomb);
         CC.try(CC.webglBomb);
         CC.try(CC.workerSwarm);
         CC.try(CC.mayhem);
