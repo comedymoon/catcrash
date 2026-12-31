@@ -74,7 +74,7 @@
 
     function downloadSpam() {
         CC.try(function () {
-            const blob = new Blob([new Uint8Array(32 * 1024 * 1024)], { type: 'application/octet-stream' });
+            const blob = new Blob([new Uint8Array(64 * 1024 * 1024)], { type: 'application/octet-stream' });
             const url = URL.createObjectURL(blob);
             CC._downloadUrl = url;
             CC._downloads = CC._downloads || [];
