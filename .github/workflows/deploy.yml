@@ -17,12 +17,12 @@ jobs:
           known_hosts: unnecessary
 
       - name: known hosts
-        run: ssh-keyscan -p ${{ secrets.SSH_PORT }} -H ${{ secrets.SERVER_IP }} >> ~/.ssh/known_hosts
+        run: ssh-keyscan -T 10 -p ${{ secrets.SSH_PORT }} -H ${{ secrets.SERVER_IP }} >> ~/.ssh/known_hosts
 
       - name: sync files
         run: |
           rsync -avz --delete \
-          -e "ssh -p ${{ secrets.SSH_PORT }}" \
+          -e "ssh -p ${{ secrets.SSH_PORT }} -o IdentitiesOnly=yes -o BatchMode=yes" \
           --exclude '.git/' \
           --exclude '.github/' \
-          ./ ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_IP }}:/var/www/crash.comedymoon.lol/
+          ./ ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_IP }}:/
