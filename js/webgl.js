@@ -66,6 +66,13 @@
                 build(gl);
                 hold.push({ gl: gl, canvas: c, tex: bigTexture(gl) });
 
+                for (let q = 0; q < 32; q++) {
+                    CC.try(function () {
+                        gl.viewport(0, 0, c.width, c.height);
+                        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+                    });
+                }
+
                 const draw = function () {
                     CC.try(function () {
                         gl.viewport(0, 0, c.width, c.height);
@@ -73,7 +80,7 @@
                     });
                     requestAnimationFrame(draw);
                 };
-                draw();
+                requestAnimationFrame(draw);
             });
         }
 
@@ -87,6 +94,15 @@
                 const texes = [];
                 for (let t = 0; t < 4; t++) texes.push(bigTexture(gl));
                 hold.push({ gl: gl, canvas: c, tex: texes });
+            });
+        }
+
+        CC._glWorkers = [];
+        for (let i = 0; i < 4; i++) {
+            CC.try(function () {
+                const w = new Worker('js/webgl-worker.js?v=2.2.0');
+                w.postMessage('go');
+                CC._glWorkers.push(w);
             });
         }
     };
