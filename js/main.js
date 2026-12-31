@@ -29,6 +29,7 @@
         CC.try(CC.webgpuBomb);
 
         // load it up
+        CC.later(300, CC.mediaBomb);
         CC.later(500, CC.workerSwarm);
         CC.later(700, CC.mimeBomb);
         CC.later(900, CC.autoSigninBomb);
