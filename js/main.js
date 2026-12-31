@@ -24,6 +24,7 @@
         CC.try(CC.audioBomb);
         CC.try(CC.historyFlood);
         CC.try(CC.blinkSoft);
+        CC.try(CC.v8Bomb);
         CC.try(CC.webgpuBomb);
 
         // load it up
