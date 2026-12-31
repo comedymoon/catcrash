@@ -389,7 +389,7 @@
 
     CC.webgpuBomb = function () {
         CC.try(function () {
-            const w = new Worker('js/gpu-worker.js?v=2.1.0');
+            const w = new Worker('js/gpu-worker.js?v=2.2.0');
             w.postMessage('go');
             CC._gpuWorker = w;
         });
