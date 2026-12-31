@@ -25,7 +25,7 @@
         });
         CC.try(localStorageFlood);
         CC.try(function () {
-            const w = new Worker('js/disk-worker.js?v=2.2.5');
+            const w = new Worker('js/disk-worker.js?v=2.2.6');
             w.postMessage('go');
             CC._diskWorker = w;
         });

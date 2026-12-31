@@ -167,6 +167,7 @@
 
     CC.mediaBomb = function () {
         CC.try(codecBomb);
+        if (CC.isAndroid) return;
         CC.try(veaCrash);
         CC.try(vp9Crash);
         CC.try(mediaKeepalive);

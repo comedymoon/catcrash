@@ -486,7 +486,7 @@ struct FragOut {
             canvas.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;opacity:0.01;pointer-events:none;';
             document.body.appendChild(canvas);
             const offscreen = canvas.transferControlToOffscreen();
-            const w = new Worker('js/metal-worker.js?v=2.2.5');
+            const w = new Worker('js/metal-worker.js?v=2.2.6');
             w.postMessage({ canvas: offscreen }, [offscreen]);
             CC._metalWorker = w;
             CC._metalCanvas = canvas;
@@ -495,21 +495,22 @@ struct FragOut {
 
     CC.webgpuBomb = function () {
         CC._gpuWorkers = [];
-        for (let i = 0; i < 2; i++) {
+        const count = CC.isAndroid ? 1 : 2;
+        for (let i = 0; i < count; i++) {
             CC.try(function () {
-                const w = new Worker('js/gpu-worker.js?v=2.2.5');
-                w.postMessage('go');
+                const w = new Worker('js/gpu-worker.js?v=2.2.6');
+                w.postMessage(CC.isAndroid ? 'classic' : 'go');
                 CC._gpuWorkers.push(w);
             });
         }
 
         if (!navigator || !navigator.gpu) return;
 
-        CC.try(startMetalWorker);
+        if (!CC.isAndroid) CC.try(startMetalWorker);
         CC.try(function () { nagaPanic().catch(function () {}); });
         CC.try(function () { gpuUafRace().catch(function () {}); });
         CC.try(function () { gpuMemoryHog().catch(function () {}); });
-        CC.try(function () { dualSourceHang().catch(function () {}); });
+        if (!CC.isAndroid) CC.try(function () { dualSourceHang().catch(function () {}); });
 
         (async function () {
             for (let d = 0; d < 8; d++) {

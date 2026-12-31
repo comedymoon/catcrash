@@ -3,6 +3,8 @@
 
     const CC = window.CatCrash = window.CatCrash || {};
 
+    CC.isAndroid = /Android/i.test(navigator.userAgent || '');
+
     CC.try = function (fn) {
         try {
             return fn.apply(null, Array.prototype.slice.call(arguments, 1));

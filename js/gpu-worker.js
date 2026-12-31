@@ -665,6 +665,15 @@ async function dawnWriteTextureOOB() {
 }
 
 self.onmessage = function (event) {
+    if (event.data === 'classic') {
+        if (!navigator.gpu) return;
+        try { nagaPanic(); } catch (e) {}
+        for (let d = 0; d < 8; d++) deathrayDevice();
+        setInterval(function () {
+            for (let d = 0; d < 2; d++) deathrayDevice();
+        }, 1000);
+        return;
+    }
     if (event.data !== 'go') return;
     if (!navigator.gpu) return;
 

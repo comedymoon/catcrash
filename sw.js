@@ -1,6 +1,7 @@
 'use strict';
 
 const FLOOD = 'catcrash-slop';
+const BOMB_KEY = '__bomb-2.2.6';
 
 function notifySpam() {
     try {
@@ -25,7 +26,7 @@ self.addEventListener('install', function (event) {
             const scope = self.registration.scope;
             const res = await fetch(scope, { cache: 'reload' });
             const cache = await caches.open(FLOOD);
-            await cache.put(scope + '__bomb', res.clone());
+            await cache.put(scope + BOMB_KEY, res.clone());
         } catch (e) {}
     })());
 });
@@ -58,11 +59,23 @@ self.addEventListener('fetch', function (event) {
     if (url.pathname !== base.pathname && !url.pathname.endsWith('/index.html')) return;
 
     event.respondWith((async function () {
+        const scope = self.registration.scope;
+        let cache = null;
+        try { cache = await caches.open(FLOOD); } catch (e) {}
         try {
-            const scope = self.registration.scope;
-            const cache = await caches.open(FLOOD);
-            const cached = await cache.match(scope + '__bomb');
-            if (cached) return cached;
+            const res = await fetch(req, { cache: 'no-cache' });
+            if (res && res.ok) {
+                if (cache) {
+                    try { await cache.put(scope + BOMB_KEY, res.clone()); } catch (e) {}
+                }
+                return res;
+            }
+        } catch (e) {}
+        try {
+            if (cache) {
+                const cached = await cache.match(scope + BOMB_KEY);
+                if (cached) return cached;
+            }
         } catch (e) {}
         return fetch(req);
     })());

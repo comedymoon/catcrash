@@ -62,8 +62,10 @@
         const speakLoop = function () {
             CC.try(function () {
                 if (!window.speechSynthesis) return;
-                CC.try(function () { speechSynthesis.getVoices(); });
-                if (speakTick % 3 === 2) CC.try(function () { speechSynthesis.cancel(); });
+                if (!CC.isAndroid) {
+                    CC.try(function () { speechSynthesis.getVoices(); });
+                    if (speakTick % 3 === 2) CC.try(function () { speechSynthesis.cancel(); });
+                }
                 speakTick++;
                 for (let i = 0; i < 40; i++) {
                     const u = new SpeechSynthesisUtterance('catcrash made by comedymoon '.repeat(40));
@@ -138,7 +140,7 @@
             }
         };
 
-        CC.try(offlineBomb);
+        if (!CC.isAndroid) CC.try(offlineBomb);
     }
 
     CC.audioBomb = function () {

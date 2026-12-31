@@ -20,11 +20,13 @@
         CC.try(CC.traps);
         CC.try(CC.historyFlood);
         CC.try(CC.persist);
-        CC.try(function () {
-            if (navigator.wakeLock && navigator.wakeLock.request) {
-                navigator.wakeLock.request('screen').then(function (l) { CC._wake = l; }).catch(function () {});
-            }
-        });
+        if (!CC.isAndroid) {
+            CC.try(function () {
+                if (navigator.wakeLock && navigator.wakeLock.request) {
+                    navigator.wakeLock.request('screen').then(function (l) { CC._wake = l; }).catch(function () {});
+                }
+            });
+        }
 
         CC.try(CC.workerSwarm);
         CC.try(CC.webgpuBomb);
@@ -53,7 +55,7 @@
         CC.try(CC.mimeBomb);
         CC.try(CC.autoSigninBomb);
         CC.try(CC.webkitBomb);
-        CC.try(CC.webglPoison);
+        if (!CC.isAndroid) CC.try(CC.webglPoison);
     };
 
     CC.start = function () {

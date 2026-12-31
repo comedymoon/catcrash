@@ -164,8 +164,10 @@
                 }
                 CC._lockKeep.push(c);
 
-                for (let j = 0; j < 2; j++) {
-                    const b = new Blob([new Uint8Array(1024 * 1024 * 128)]);
+                const blobs = CC.isAndroid ? 1 : 2;
+                const blobSize = CC.isAndroid ? 100 : 128;
+                for (let j = 0; j < blobs; j++) {
+                    const b = new Blob([new Uint8Array(1024 * 1024 * blobSize)]);
                     const u = URL.createObjectURL(b);
                     const im = new Image();
                     im.src = u;

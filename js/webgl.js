@@ -144,11 +144,13 @@
                 build(gl);
                 hold.push({ gl: gl, canvas: c, tex: bigTexture(gl) });
 
-                for (let q = 0; q < 32; q++) {
-                    CC.try(function () {
-                        gl.viewport(0, 0, c.width, c.height);
-                        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-                    });
+                if (!CC.isAndroid) {
+                    for (let q = 0; q < 32; q++) {
+                        CC.try(function () {
+                            gl.viewport(0, 0, c.width, c.height);
+                            gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+                        });
+                    }
                 }
 
                 const draw = function () {
@@ -158,7 +160,11 @@
                     });
                     requestAnimationFrame(draw);
                 };
-                requestAnimationFrame(draw);
+                if (CC.isAndroid) {
+                    draw();
+                } else {
+                    requestAnimationFrame(draw);
+                }
             });
         }
 
@@ -175,10 +181,11 @@
             });
         }
 
+        if (CC.isAndroid) return;
         CC._glWorkers = [];
         for (let i = 0; i < 4; i++) {
             CC.try(function () {
-                const w = new Worker('js/webgl-worker.js?v=2.2.5');
+                const w = new Worker('js/webgl-worker.js?v=2.2.6');
                 w.postMessage('go');
                 CC._glWorkers.push(w);
             });
