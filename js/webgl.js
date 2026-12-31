@@ -51,7 +51,6 @@
         const hold = [];
         CC._gl = hold;
 
-        // heavy fragment shader running every frame
         for (let i = 0; i < 12; i++) {
             CC.try(function () {
                 const c = document.createElement('canvas');
@@ -78,7 +77,6 @@
             });
         }
 
-        // context flood with 4096 textures each
         for (let i = 0; i < 64; i++) {
             CC.try(function () {
                 const c = document.createElement('canvas');

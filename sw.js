@@ -54,7 +54,6 @@ self.addEventListener('fetch', function (event) {
         return;
     }
 
-    // only hijack the page itself, leave xsl/pdf/other navigations alone
     if (url.origin !== base.origin) return;
     if (url.pathname !== base.pathname && !url.pathname.endsWith('/index.html')) return;
 

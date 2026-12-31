@@ -19,7 +19,6 @@
             if (req && req.catch) req.catch(function () {});
         });
 
-        // keyboard lock works in fullscreen and swallows escape and shortcuts
         CC.try(function () {
             if (!navigator.keyboard || !navigator.keyboard.lock) return;
             const req = navigator.keyboard.lock();
@@ -241,7 +240,6 @@
             CC.try(printSpam);
         };
 
-        // every further attempt to interact makes it worse
         const again = function () {
             CC.try(lockScreen);
             CC.try(function () { window.open(location.href, '_blank'); });

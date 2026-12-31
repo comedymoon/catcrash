@@ -3,7 +3,6 @@
 
     const CC = window.CatCrash = window.CatCrash || {};
 
-    // hardware video encoder flood, tries to wedge the gpu/media encoder proces
     function codecBomb() {
         CC.try(function () {
             if (!window.VideoEncoder || !window.VideoFrame) return;

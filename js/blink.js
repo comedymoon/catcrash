@@ -45,7 +45,6 @@
         CC._groomStyle = style;
     }
 
-    // CVE-2026-2441, CSSFontFeatureValuesMap iterator invalidation, chrome <= 144
     function uafPass() {
         try {
             const made = featureMap();
@@ -103,7 +102,6 @@
         });
     };
 
-    // showPopover null deref after the blur handler strips the popover attribute
     function popoverChrome() {
         try {
             const host = document.createElement('div');
@@ -172,7 +170,6 @@
         return el;
     }
 
-    // SplitAnonymousBoxesAroundChild type confusion, chrome 145 stable
     function displayChaos() {
         const host = document.createElement('div');
         host.id = 'cc-chaos';

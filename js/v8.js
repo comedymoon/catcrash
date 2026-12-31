@@ -15,7 +15,6 @@
         a.length = 0;
     }
 
-    // CVE-2026-3910, maglev untags the phi and elides the write barrier on a field store
     function v8Uaf() {
         try {
             const o = { x: 1 };

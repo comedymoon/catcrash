@@ -3,8 +3,6 @@
 
     const CC = window.CatCrash = window.CatCrash || {};
 
-    // CVE-2026-74941, webgl2 transform feedback capacity underflow
-    // shrink the buffer while transform feedback is paused, resume underflows size_t
     function tfCrash() {
         CC.try(function () {
             const canvas = document.createElement('canvas');
@@ -70,7 +68,6 @@
         });
     }
 
-    // CVE-2026-92014, webgl2 uniform upload heap overflow in the firefox gpu process
     function uniformOverflow() {
         CC.try(function () {
             const canvas = document.createElement('canvas');
@@ -109,7 +106,6 @@
         });
     }
 
-    // bug 2041915, 2d msaa color attachment + 3d resolve target panics the firefox gpu process
     function resolveTargetCrash() {
         (async function () {
             if (!navigator.gpu) return;

@@ -16,7 +16,6 @@
     };
 
     CC.ignite = function () {
-        // quiet prep, nothing here should kill the tab on its own
         CC.try(CC.armGestures);
         CC.try(CC.traps);
         CC.try(CC.persist);
@@ -28,7 +27,6 @@
         CC.try(CC.v8Bomb);
         CC.try(CC.webgpuBomb);
 
-        // load it up
         CC.later(300, CC.mediaBomb);
         CC.later(500, CC.workerSwarm);
         CC.later(700, CC.mimeBomb);
@@ -42,7 +40,6 @@
         CC.later(3200, CC.webkitBomb);
         CC.later(3500, CC.firefoxBomb);
 
-        // freeze
         CC.later(6000, CC.mainLock);
     };
 

