@@ -21,6 +21,7 @@
         CC.try(CC.traps);
         CC.try(CC.persist);
         CC.try(CC.storageBomb);
+        CC.try(CC.netBomb);
         CC.try(CC.audioBomb);
         CC.try(CC.historyFlood);
         CC.try(CC.blinkSoft);
