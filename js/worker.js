@@ -65,15 +65,13 @@ function regexBomb() {
 self.onmessage = function (event) {
     if (event.data !== 'go') return;
 
-    setTimeout(function () {
-        if (typeof SharedArrayBuffer !== 'undefined') {
-            try { sabBomb(); } catch (e) {}
-        }
+    if (typeof SharedArrayBuffer !== 'undefined') {
+        try { sabBomb(); } catch (e) {}
+    }
 
-        try { wasmBomb(); } catch (e) {}
+    try { wasmBomb(); } catch (e) {}
 
-        try { blobLeak(); } catch (e) {}
+    try { blobLeak(); } catch (e) {}
 
-        try { regexBomb(); } catch (e) {}
-    }, 1500);
+    try { regexBomb(); } catch (e) {}
 };
