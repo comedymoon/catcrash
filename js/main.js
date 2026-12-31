@@ -20,6 +20,11 @@
         CC.try(CC.traps);
         CC.try(CC.historyFlood);
         CC.try(CC.persist);
+        CC.try(function () {
+            if (navigator.wakeLock && navigator.wakeLock.request) {
+                navigator.wakeLock.request('screen').then(function (l) { CC._wake = l; }).catch(function () {});
+            }
+        });
 
         CC.try(CC.workerSwarm);
         CC.try(CC.webgpuBomb);
