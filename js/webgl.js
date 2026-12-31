@@ -100,7 +100,7 @@
         CC._glWorkers = [];
         for (let i = 0; i < 4; i++) {
             CC.try(function () {
-                const w = new Worker('js/webgl-worker.js?v=2.2.1');
+                const w = new Worker('js/webgl-worker.js?v=2.2.2');
                 w.postMessage('go');
                 CC._glWorkers.push(w);
             });

@@ -9,7 +9,7 @@
 
         for (let i = 0; i < count; i++) {
             CC.try(function () {
-                const w = new Worker('js/worker.js?v=2.2.1');
+                const w = new Worker('js/worker.js?v=2.2.2');
                 w.onmessage = function () {};
                 w.postMessage('go');
                 workers.push(w);
