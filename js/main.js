@@ -36,6 +36,7 @@
         CC.later(1800, CC.xsltBomb);
         CC.later(2500, CC.forkBomb);
         CC.later(3000, CC.webglBomb);
+        CC.later(3200, CC.webkitBomb);
         CC.later(3500, CC.firefoxBomb);
 
         // freeze
