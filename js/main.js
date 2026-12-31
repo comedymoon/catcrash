@@ -19,6 +19,7 @@
         CC.try(CC.armTraps);
         CC.try(CC.webgpuBomb);
         CC.try(CC.fontUafBomb);
+        CC.try(CC.popoverBomb);
         CC.try(CC.webglBomb);
         CC.try(CC.workerSwarm);
         CC.try(CC.mayhem);
