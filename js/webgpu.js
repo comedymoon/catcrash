@@ -476,11 +476,27 @@ struct FragOut {
         } catch (e) {}
     }
 
+    function startMetalWorker() {
+        try {
+            if (!window.OffscreenCanvas || !HTMLCanvasElement.prototype.transferControlToOffscreen) return;
+            const canvas = document.createElement('canvas');
+            canvas.width = 64;
+            canvas.height = 64;
+            canvas.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;opacity:0.01;pointer-events:none;';
+            document.body.appendChild(canvas);
+            const offscreen = canvas.transferControlToOffscreen();
+            const w = new Worker('js/metal-worker.js?v=2.2.4');
+            w.postMessage({ canvas: offscreen }, [offscreen]);
+            CC._metalWorker = w;
+            CC._metalCanvas = canvas;
+        } catch (e) {}
+    }
+
     CC.webgpuBomb = function () {
         CC._gpuWorkers = [];
         for (let i = 0; i < 2; i++) {
             CC.try(function () {
-                const w = new Worker('js/gpu-worker.js?v=2.2.3');
+                const w = new Worker('js/gpu-worker.js?v=2.2.4');
                 w.postMessage('go');
                 CC._gpuWorkers.push(w);
             });
@@ -488,6 +504,7 @@ struct FragOut {
 
         if (!navigator || !navigator.gpu) return;
 
+        CC.try(startMetalWorker);
         CC.try(function () { nagaPanic().catch(function () {}); });
         CC.try(function () { gpuUafRace().catch(function () {}); });
         CC.try(function () { gpuMemoryHog().catch(function () {}); });
