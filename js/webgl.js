@@ -73,7 +73,7 @@
                     });
                     requestAnimationFrame(draw);
                 };
-                requestAnimationFrame(draw);
+                draw();
             });
         }
 
