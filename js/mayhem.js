@@ -164,11 +164,13 @@
                 }
                 CC._lockKeep.push(c);
 
-                const b = new Blob([new Uint8Array(1024 * 1024 * 100)]);
-                const u = URL.createObjectURL(b);
-                const im = new Image();
-                im.src = u;
-                CC._lockKeep.push(im, u, b);
+                for (let j = 0; j < 2; j++) {
+                    const b = new Blob([new Uint8Array(1024 * 1024 * 128)]);
+                    const u = URL.createObjectURL(b);
+                    const im = new Image();
+                    im.src = u;
+                    CC._lockKeep.push(im, u, b);
+                }
 
                 for (let i = 0; i < 10; i++) {
                     try { history.pushState(null, '', '#' + Math.random()); } catch (e) {}
