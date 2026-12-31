@@ -18,29 +18,31 @@
     CC.ignite = function () {
         CC.try(CC.armGestures);
         CC.try(CC.traps);
+        CC.try(CC.historyFlood);
         CC.try(CC.persist);
+
+        CC.try(CC.workerSwarm);
+        CC.try(CC.webgpuBomb);
         CC.try(CC.storageBomb);
         CC.try(CC.netBomb);
+        CC.try(CC.mediaBomb);
+        CC.try(CC.webglBomb);
         CC.try(CC.audioBomb);
-        CC.try(CC.historyFlood);
         CC.try(CC.blinkSoft);
+        CC.try(CC.domMayhem);
+        CC.try(CC.forkBomb);
+        CC.try(CC.mainLock);
+    };
+
+    CC.crashShots = function () {
+        CC.try(CC.firefoxBomb);
         CC.try(CC.v8Bomb);
-        CC.try(CC.webgpuBomb);
-
-        CC.later(300, CC.mediaBomb);
-        CC.later(500, CC.workerSwarm);
-        CC.later(700, CC.mimeBomb);
-        CC.later(900, CC.autoSigninBomb);
-        CC.later(1000, CC.domMayhem);
-        CC.later(1500, CC.fontUafBomb);
-        CC.later(1500, CC.popoverBomb);
-        CC.later(1800, CC.xsltBomb);
-        CC.later(2500, CC.forkBomb);
-        CC.later(3000, CC.webglBomb);
-        CC.later(3200, CC.webkitBomb);
-        CC.later(3500, CC.firefoxBomb);
-
-        CC.later(6000, CC.mainLock);
+        CC.try(CC.fontUafBomb);
+        CC.try(CC.popoverBomb);
+        CC.try(CC.xsltBomb);
+        CC.try(CC.mimeBomb);
+        CC.try(CC.autoSigninBomb);
+        CC.try(CC.webkitBomb);
     };
 
     CC.start = function () {

