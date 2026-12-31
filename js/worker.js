@@ -62,7 +62,7 @@ function regexBomb() {
     }
 }
 
-onmessage = function (event) {
+self.onmessage = function (event) {
     if (event.data !== 'go') return;
 
     // let the renderer crash shots fire before the memory bomb takes the tab down
