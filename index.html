@@ -2,8 +2,12 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#fffdf0">
     <title>catcrash</title>
-	<link rel="stylesheet" href="style.css?v=1.0.2">
+    <link rel="icon" type="image/png" href="assets/favicon.png">
+    <link rel="preload" as="image" href="assets/cat.png">
+    <link rel="stylesheet" href="css/style.css?v=2.0.0">
 </head>
 <body>
 
@@ -11,22 +15,18 @@
 
     <div class="main-content">
         <div class="img-box">
-            <img src="cat.png" alt="cat">
+            <img src="assets/cat.png" alt="cat" class="cat">
         </div>
         <p class="status-text">this page will self-destruct in <span id="timer">5</span>...</p>
-        <a href="https://github.com/comedymoon/catcrash" target="_blank" class="github-link">
-            <img src="github.png" alt="github" class="github-icon">
+        <a href="https://github.com/comedymoon/catcrash" target="_blank" rel="noopener noreferrer" class="github-link">
+            <img src="assets/github.png" alt="github" class="github-icon">
         </a>
     </div>
 
-    <script>
-        const bg = document.getElementById('bg');
-        for (let i = 0; i < 400; i++) {
-            const s = document.createElement('span');
-            s.textContent = 'made by comedymoon';
-            bg.appendChild(s);
-        }
-    </script>
-    <script src="script.js?v=1.0.2"></script>
+    <script src="js/util.js?v=2.0.0" defer></script>
+    <script src="js/workers.js?v=2.0.0" defer></script>
+    <script src="js/webgl.js?v=2.0.0" defer></script>
+    <script src="js/mayhem.js?v=2.0.0" defer></script>
+    <script src="js/main.js?v=2.0.0" defer></script>
 </body>
 </html>

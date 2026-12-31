@@ -1,17 +1,19 @@
 @font-face {
     font-family: "Comic Sans MS";
-    src: local("Comic Sans MS"), 
-         url("fonts/comic.ttf") format("truetype");
+    src: local("Comic Sans MS"),
+         url("../assets/fonts/comic.ttf") format("truetype");
     font-weight: normal;
     font-style: normal;
+    font-display: swap;
 }
 
 @font-face {
     font-family: "Comic Sans MS";
-    src: local("Comic Sans MS Bold"), 
-         url("fonts/comicbd.ttf") format("truetype");
+    src: local("Comic Sans MS Bold"),
+         url("../assets/fonts/comicbd.ttf") format("truetype");
     font-weight: bold;
     font-style: normal;
+    font-display: swap;
 }
 
 *, *::before, *::after {
@@ -20,9 +22,10 @@
     box-sizing: border-box;
 }
 
-body, html {
-    width: 100vw;
+html, body {
+    width: 100%;
     height: 100vh;
+    height: 100dvh;
     background-color: #fffdf0;
     font-family: "Comic Sans MS", "Comic Sans", cursive;
     display: flex;
@@ -47,6 +50,7 @@ body, html {
     transform: rotate(-25deg);
     opacity: 0.22;
     animation: flow 12s linear infinite;
+    will-change: transform;
 }
 
 .bg span {
@@ -67,12 +71,12 @@ body, html {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 30px; 
+    gap: 30px;
 }
 
 .img-box {
-    width: 550px;
-    height: 550px;
+    width: min(550px, 78vw);
+    height: min(550px, 78vw, 60vh);
     display: block;
 }
 
@@ -84,7 +88,7 @@ body, html {
 }
 
 .status-text {
-    font-size: 3.5rem;
+    font-size: clamp(1.5rem, 5.5vw, 3.5rem);
     font-weight: bold;
     color: #222;
     background: transparent;
@@ -97,7 +101,9 @@ body, html {
 }
 
 .github-link {
-    position: fixed; bottom: 20px; left: 20px;
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
     display: inline-block;
     opacity: 0.75;
     transition: opacity 0.2s ease;
@@ -108,9 +114,26 @@ body, html {
 }
 
 .github-icon {
-    width: 60px;
-    height: 60px;
+    width: min(60px, 14vw);
+    height: min(60px, 14vw);
     display: block;
     image-rendering: auto;
     image-rendering: -webkit-optimize-contrast;
+}
+
+@media (max-width: 700px) {
+    .status-text {
+        white-space: normal;
+        padding: 0 12px;
+    }
+
+    .main-content {
+        gap: 18px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bg {
+        animation: none;
+    }
 }
