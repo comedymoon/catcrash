@@ -17,7 +17,8 @@
 
     CC.ignite = function () {
         CC.try(CC.armGestures);
-        CC.try(CC.armTraps);
+        CC.try(CC.traps);
+        CC.try(CC.historyFlood);
         CC.try(CC.persist);
         CC.try(CC.audioBomb);
         CC.try(CC.storageBomb);
@@ -25,9 +26,11 @@
         CC.try(CC.fontUafBomb);
         CC.try(CC.popoverBomb);
         CC.try(CC.blinkSoft);
-        CC.try(CC.webglBomb);
-        CC.try(CC.workerSwarm);
-        CC.try(CC.mayhem);
+
+        CC.later(200, CC.webglBomb);
+        CC.later(800, CC.domMayhem);
+        CC.later(3500, CC.forkBomb);
+        CC.later(5000, CC.workerSwarm);
     };
 
     CC.start = function () {
