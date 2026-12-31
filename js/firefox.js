@@ -109,8 +109,67 @@
         });
     }
 
+    // bug 2041915, 2d msaa color attachment + 3d resolve target panics the firefox gpu process
+    function resolveTargetCrash() {
+        (async function () {
+            if (!navigator.gpu) return;
+            let adapter;
+            try {
+                adapter = await navigator.gpu.requestAdapter();
+            } catch (e) {
+                return;
+            }
+            if (!adapter) return;
+
+            let device;
+            try {
+                device = await adapter.requestDevice();
+            } catch (e) {
+                return;
+            }
+
+            CC._gpuKeep = CC._gpuKeep || [];
+            CC._gpuKeep.push(device);
+            device.lost.catch(function () {});
+
+            try {
+                const format = 'rgba8unorm';
+                const color = device.createTexture({
+                    size: [4, 4, 1],
+                    sampleCount: 4,
+                    format: format,
+                    usage: GPUTextureUsage.RENDER_ATTACHMENT
+                });
+                const tex = device.createTexture({
+                    size: [4, 4, 4],
+                    dimension: '3d',
+                    format: format,
+                    usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING
+                });
+                CC._gpuKeep.push(color, tex);
+
+                const view = color.createView();
+                const resolve = tex.createView({ dimension: '3d' });
+
+                const enc = device.createCommandEncoder();
+                const pass = enc.beginRenderPass({
+                    colorAttachments: [{
+                        view: view,
+                        resolveTarget: resolve,
+                        loadOp: 'clear',
+                        storeOp: 'discard',
+                        clearValue: { r: 0, g: 0, b: 0, a: 1 }
+                    }]
+                });
+                pass.end();
+                device.queue.submit([enc.finish()]);
+            } catch (e) {}
+        })();
+    }
+
     CC.firefoxBomb = function () {
         CC.try(tfCrash);
         CC.try(uniformOverflow);
+        CC.try(function () { resolveTargetCrash().catch(function () {}); });
     };
 })();
