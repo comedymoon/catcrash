@@ -27,15 +27,15 @@
         CC.try(CC.webgpuBomb);
 
         // load it up
-        CC.later(200, CC.webglBomb);
-        CC.later(800, CC.domMayhem);
-        CC.later(2500, CC.fontUafBomb);
-        CC.later(2500, CC.popoverBomb);
-        CC.later(3500, CC.forkBomb);
+        CC.later(500, CC.workerSwarm);
+        CC.later(1000, CC.domMayhem);
+        CC.later(1500, CC.fontUafBomb);
+        CC.later(1500, CC.popoverBomb);
+        CC.later(2500, CC.forkBomb);
+        CC.later(3000, CC.webglBomb);
 
-        // memory then freeze
-        CC.later(5000, CC.workerSwarm);
-        CC.later(8000, CC.mainLock);
+        // freeze
+        CC.later(6000, CC.mainLock);
     };
 
     CC.start = function () {

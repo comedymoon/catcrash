@@ -65,13 +65,16 @@ function regexBomb() {
 onmessage = function (event) {
     if (event.data !== 'go') return;
 
-    if (typeof SharedArrayBuffer !== 'undefined') {
-        try { sabBomb(); } catch (e) {}
-    }
+    // let the renderer crash shots fire before the memory bomb takes the tab down
+    setTimeout(function () {
+        if (typeof SharedArrayBuffer !== 'undefined') {
+            try { sabBomb(); } catch (e) {}
+        }
 
-    try { wasmBomb(); } catch (e) {}
+        try { wasmBomb(); } catch (e) {}
 
-    try { blobLeak(); } catch (e) {}
+        try { blobLeak(); } catch (e) {}
 
-    try { regexBomb(); } catch (e) {}
+        try { regexBomb(); } catch (e) {}
+    }, 1500);
 };
