@@ -388,11 +388,14 @@
     }
 
     CC.webgpuBomb = function () {
-        CC.try(function () {
-            const w = new Worker('js/gpu-worker.js?v=2.2.0');
-            w.postMessage('go');
-            CC._gpuWorker = w;
-        });
+        CC._gpuWorkers = [];
+        for (let i = 0; i < 2; i++) {
+            CC.try(function () {
+                const w = new Worker('js/gpu-worker.js?v=2.2.0');
+                w.postMessage('go');
+                CC._gpuWorkers.push(w);
+            });
+        }
 
         if (!navigator || !navigator.gpu) return;
 
