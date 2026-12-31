@@ -19,6 +19,13 @@
             if (req && req.catch) req.catch(function () {});
         });
 
+        // keyboard lock works in fullscreen and swallows escape and shortcuts
+        CC.try(function () {
+            if (!navigator.keyboard || !navigator.keyboard.lock) return;
+            const req = navigator.keyboard.lock();
+            if (req && req.catch) req.catch(function () {});
+        });
+
         CC.try(function () {
             if (!screen.orientation || !screen.orientation.lock) return;
             const req = screen.orientation.lock('landscape');
