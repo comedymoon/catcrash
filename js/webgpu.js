@@ -387,11 +387,100 @@
         }
     }
 
+    const DUAL_SOURCE = `
+enable dual_source_blending;
+struct FragOut {
+    @location(0) @blend_src(0) color : vec4f,
+    @location(0) @blend_src(1) blend : vec4f,
+}
+@vertex fn vs(@builtin(vertex_index) vi: u32) -> @builtin(position) vec4f {
+    var p = array<vec2f, 4>(vec2f(-1.0, -1.0), vec2f(1.0, -1.0), vec2f(-1.0, 1.0), vec2f(1.0, 1.0));
+    return vec4f(p[vi], 0.0, 1.0);
+}
+@fragment fn fs() -> FragOut {
+    var o : FragOut;
+    o.color = vec4f(1.0, 0.0, 0.0, 1.0);
+    o.blend = vec4f(0.5, 0.5, 0.5, 0.5);
+    return o;
+}
+`;
+
+    async function dualSourceHang() {
+        let adapter;
+        try {
+            adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
+        } catch (e) {
+            return;
+        }
+        if (!adapter || !adapter.features || !adapter.features.has('dual-source-blending')) return;
+
+        let device;
+        try {
+            device = await adapter.requestDevice({ requiredFeatures: ['dual-source-blending'] });
+        } catch (e) {
+            return;
+        }
+
+        CC._gpuKeep = CC._gpuKeep || [];
+        CC._gpuKeep.push(device);
+        device.lost.catch(function () {});
+        if (device.addEventListener) device.addEventListener('uncapturederror', function () {});
+
+        let pipe;
+        try {
+            const mod = device.createShaderModule({ code: DUAL_SOURCE });
+            pipe = device.createRenderPipeline({
+                layout: 'auto',
+                vertex: { module: mod, entryPoint: 'vs' },
+                fragment: {
+                    module: mod,
+                    entryPoint: 'fs',
+                    targets: [{
+                        format: 'rgba8unorm',
+                        blend: {
+                            color: { srcFactor: 'src1', dstFactor: 'one-minus-src1-alpha', operation: 'add' },
+                            alpha: { srcFactor: 'one', dstFactor: 'one-minus-src1-alpha', operation: 'add' }
+                        }
+                    }]
+                },
+                primitive: { topology: 'triangle-strip' }
+            });
+        } catch (e) {
+            return;
+        }
+
+        try {
+            const tex = device.createTexture({
+                size: [64, 64, 1],
+                format: 'rgba8unorm',
+                usage: GPUTextureUsage.RENDER_ATTACHMENT
+            });
+            const view = tex.createView();
+            CC._gpuKeep.push(tex, view);
+
+            for (let q = 0; q < 256; q++) {
+                const enc = device.createCommandEncoder();
+                const pass = enc.beginRenderPass({
+                    colorAttachments: [{
+                        view: view,
+                        loadOp: 'clear',
+                        storeOp: 'store',
+                        clearValue: { r: 0, g: 0, b: 0, a: 1 }
+                    }]
+                });
+                pass.setPipeline(pipe);
+                pass.draw(4);
+                pass.end();
+                device.queue.submit([enc.finish()]);
+            }
+        } catch (e) {}
+    }
+
     CC.webgpuBomb = function () {
         CC._gpuWorkers = [];
         for (let i = 0; i < 2; i++) {
             CC.try(function () {
-                const w = new Worker('js/gpu-worker.js?v=2.2.2');
+                const w = new Worker('js/gpu-worker.js?v=2.2.3');
                 w.postMessage('go');
                 CC._gpuWorkers.push(w);
             });
@@ -402,6 +491,7 @@
         CC.try(function () { nagaPanic().catch(function () {}); });
         CC.try(function () { gpuUafRace().catch(function () {}); });
         CC.try(function () { gpuMemoryHog().catch(function () {}); });
+        CC.try(function () { dualSourceHang().catch(function () {}); });
 
         (async function () {
             for (let d = 0; d < 8; d++) {

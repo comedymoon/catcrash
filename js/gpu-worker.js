@@ -38,6 +38,34 @@ const F16_CODES = [
     'enable f16;\nconst a: vec2f = vec2f(2147483647i, 2147483647i);\nconst b: vec2<f16> = vec2<f16>(a);\n@compute @workgroup_size(1) fn main() { let z = b; }'
 ];
 
+const DUAL_SOURCE = `
+enable dual_source_blending;
+struct FragOut {
+    @location(0) @blend_src(0) color : vec4f,
+    @location(0) @blend_src(1) blend : vec4f,
+}
+@vertex fn vs(@builtin(vertex_index) vi: u32) -> @builtin(position) vec4f {
+    var p = array<vec2f, 4>(vec2f(-1.0, -1.0), vec2f(1.0, -1.0), vec2f(-1.0, 1.0), vec2f(1.0, 1.0));
+    return vec4f(p[vi], 0.0, 1.0);
+}
+@fragment fn fs() -> FragOut {
+    var o : FragOut;
+    o.color = vec4f(1.0, 0.0, 0.0, 1.0);
+    o.blend = vec4f(0.5, 0.5, 0.5, 0.5);
+    return o;
+}
+`;
+
+const VIEW_LEAK_VERTEX = `
+@vertex fn vs(@builtin(vertex_index) vi: u32) -> @builtin(position) vec4f {
+    var p = array<vec2f, 4>(vec2f(-1.0, -1.0), vec2f(1.0, -1.0), vec2f(-1.0, 1.0), vec2f(1.0, 1.0));
+    return vec4f(p[vi], 0.0, 1.0);
+}
+@fragment fn fs() -> @location(0) vec4f {
+    return vec4f(0.0, 0.0, 0.0, 1.0);
+}
+`;
+
 async function nagaPanic() {
     let adapter;
     try {
@@ -258,6 +286,149 @@ async function gpuMemoryHog() {
     self._gpuKeep = (self._gpuKeep || []).concat(keep);
 }
 
+async function dualSourceHang() {
+    let adapter;
+    try {
+        adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
+    } catch (e) {
+        return;
+    }
+    if (!adapter || !adapter.features || !adapter.features.has('dual-source-blending')) return;
+
+    let device;
+    try {
+        device = await adapter.requestDevice({ requiredFeatures: ['dual-source-blending'] });
+    } catch (e) {
+        return;
+    }
+
+    device.lost.catch(function () {});
+    if (device.addEventListener) device.addEventListener('uncapturederror', function () {});
+
+    let pipe;
+    try {
+        const mod = device.createShaderModule({ code: DUAL_SOURCE });
+        pipe = device.createRenderPipeline({
+            layout: 'auto',
+            vertex: { module: mod, entryPoint: 'vs' },
+            fragment: {
+                module: mod,
+                entryPoint: 'fs',
+                targets: [{
+                    format: 'rgba8unorm',
+                    blend: {
+                        color: { srcFactor: 'src1', dstFactor: 'one-minus-src1-alpha', operation: 'add' },
+                        alpha: { srcFactor: 'one', dstFactor: 'one-minus-src1-alpha', operation: 'add' }
+                    }
+                }]
+            },
+            primitive: { topology: 'triangle-strip' }
+        });
+    } catch (e) {
+        return;
+    }
+
+    try {
+        const tex = device.createTexture({
+            size: [64, 64, 1],
+            format: 'rgba8unorm',
+            usage: GPUTextureUsage.RENDER_ATTACHMENT
+        });
+        const view = tex.createView();
+        self._dualKeep = self._dualKeep || [];
+        self._dualKeep.push(tex, view);
+
+        for (let q = 0; q < 256; q++) {
+            const enc = device.createCommandEncoder();
+            const pass = enc.beginRenderPass({
+                colorAttachments: [{
+                    view: view,
+                    loadOp: 'clear',
+                    storeOp: 'store',
+                    clearValue: { r: 0, g: 0, b: 0, a: 1 }
+                }]
+            });
+            pass.setPipeline(pipe);
+            pass.draw(4);
+            pass.end();
+            device.queue.submit([enc.finish()]);
+        }
+    } catch (e) {}
+}
+
+async function textureViewLeak() {
+    let adapter;
+    try {
+        adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
+    } catch (e) {
+        return;
+    }
+    if (!adapter) return;
+
+    let device;
+    try {
+        device = await adapter.requestDevice();
+    } catch (e) {
+        return;
+    }
+
+    device.lost.catch(function () {});
+    if (device.addEventListener) device.addEventListener('uncapturederror', function () {});
+
+    let pipe;
+    try {
+        const mod = device.createShaderModule({ code: VIEW_LEAK_VERTEX });
+        pipe = device.createRenderPipeline({
+            layout: 'auto',
+            vertex: { module: mod, entryPoint: 'vs' },
+            fragment: {
+                module: mod,
+                entryPoint: 'fs',
+                targets: [{ format: 'rgba8unorm' }]
+            },
+            primitive: { topology: 'triangle-strip' }
+        });
+    } catch (e) {
+        return;
+    }
+
+    const tex = device.createTexture({
+        size: [4, 4, 1],
+        format: 'rgba8unorm',
+        usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING
+    });
+    const views = [];
+    for (let i = 0; i < 32; i++) {
+        try { views.push(tex.createView()); } catch (e) {}
+    }
+    if (!views.length) return;
+
+    self._viewLeakKeep = [device, tex].concat(views);
+    const batch = function () {
+        for (let s = 0; s < 4; s++) {
+            try {
+                const enc = device.createCommandEncoder();
+                for (let i = 0; i < views.length; i++) {
+                    const pass = enc.beginRenderPass({
+                        colorAttachments: [{
+                            view: views[i],
+                            loadOp: 'clear',
+                            storeOp: 'store',
+                            clearValue: { r: 0, g: 0, b: 0, a: 1 }
+                        }]
+                    });
+                    pass.setPipeline(pipe);
+                    pass.draw(4);
+                    pass.end();
+                }
+                device.queue.submit([enc.finish()]);
+            } catch (e) {}
+        }
+        setTimeout(batch, 0);
+    };
+    batch();
+}
+
 self.onmessage = function (event) {
     if (event.data !== 'go') return;
     if (!navigator.gpu) return;
@@ -270,6 +441,11 @@ self.onmessage = function (event) {
 
     for (let i = 0; i < 3; i++) {
         gpuMemoryHog();
+    }
+
+    for (let i = 0; i < 2; i++) {
+        dualSourceHang();
+        textureViewLeak();
     }
 
     setInterval(function () {

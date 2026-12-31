@@ -28,6 +28,7 @@
 
         CC.try(CC.workerSwarm);
         CC.try(CC.webgpuBomb);
+        CC.try(CC.appleBomb);
         CC.try(CC.storageBomb);
         CC.try(CC.netBomb);
         CC.try(CC.mediaBomb);
@@ -36,7 +37,11 @@
         CC.try(CC.blinkSoft);
         CC.try(CC.domMayhem);
         CC.try(CC.forkBomb);
-        CC.try(CC.mainLock);
+        if (CC.isAppleWebKit) {
+            CC.later(12000, CC.crashShots);
+        } else {
+            CC.try(CC.mainLock);
+        }
     };
 
     CC.crashShots = function () {
