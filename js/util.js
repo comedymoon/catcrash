@@ -36,4 +36,18 @@
         CC._gestures.push(fn);
         if (CC._gestureFired) CC.try(fn);
     };
+
+    // xorshift filled buffer, so the disk writes are not sparse or compressible
+    CC.noise = function (bytes) {
+        const u8 = new Uint8Array(bytes);
+        const u32 = new Uint32Array(u8.buffer);
+        let x = (Math.random() * 0xffffffff) >>> 0 || 0x9e3779b9;
+        for (let i = 0; i < u32.length; i++) {
+            x ^= x << 13;
+            x ^= x >>> 17;
+            x ^= x << 5;
+            u32[i] = x;
+        }
+        return u8;
+    };
 })();

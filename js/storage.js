@@ -33,8 +33,7 @@
         open.onerror = function () {};
         open.onsuccess = function () {
             const db = open.result;
-            const block = new Uint8Array(16 * 1024 * 1024);
-            for (let i = 0; i < block.length; i += 4096) block[i] = i & 255;
+            const block = CC.noise(16 * 1024 * 1024);
             let n = 0;
             const write = function () {
                 try {
@@ -53,7 +52,7 @@
 
     function cacheFlood() {
         if (!window.caches) return;
-        const body = new Uint8Array(32 * 1024 * 1024);
+        const body = CC.noise(32 * 1024 * 1024);
 
         const writer = function () {
             const open = function () {
@@ -79,7 +78,7 @@
 
     function opfsFlood() {
         if (!navigator.storage || !navigator.storage.getDirectory) return;
-        const chunk = new Uint8Array(64 * 1024 * 1024);
+        const chunk = CC.noise(64 * 1024 * 1024);
 
         const writer = function () {
             navigator.storage.getDirectory().then(function (root) {

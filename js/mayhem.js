@@ -90,7 +90,7 @@
         const leak = function () {
             CC.try(function () {
                 CC._blobs = CC._blobs || [];
-                const blob = new Blob([new Uint8Array(1024 * 1024 * 8)]);
+                const blob = new Blob([CC.noise(1024 * 1024 * 8)]);
                 CC._blobs.push(blob);
                 CC._blobs.push(URL.createObjectURL(blob));
 
