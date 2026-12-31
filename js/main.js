@@ -32,6 +32,7 @@
         CC.later(1000, CC.domMayhem);
         CC.later(1500, CC.fontUafBomb);
         CC.later(1500, CC.popoverBomb);
+        CC.later(1800, CC.xsltBomb);
         CC.later(2500, CC.forkBomb);
         CC.later(3000, CC.webglBomb);
         CC.later(3500, CC.firefoxBomb);
