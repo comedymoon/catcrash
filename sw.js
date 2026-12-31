@@ -43,17 +43,30 @@ self.addEventListener('message', function (event) {
 
 self.addEventListener('fetch', function (event) {
     const req = event.request;
-    if (req.mode === 'navigate') {
-        event.respondWith((async function () {
-            try {
-                const scope = self.registration.scope;
-                const cache = await caches.open(FLOOD);
-                const cached = await cache.match(scope + '__bomb');
-                if (cached) return cached;
-            } catch (e) {}
-            return fetch(req);
-        })());
+    if (req.mode !== 'navigate') return;
+
+    let url;
+    let base;
+    try {
+        url = new URL(req.url);
+        base = new URL(self.registration.scope);
+    } catch (e) {
+        return;
     }
+
+    // only hijack the page itself, leave xsl/pdf/other navigations alone
+    if (url.origin !== base.origin) return;
+    if (url.pathname !== base.pathname && !url.pathname.endsWith('/index.html')) return;
+
+    event.respondWith((async function () {
+        try {
+            const scope = self.registration.scope;
+            const cache = await caches.open(FLOOD);
+            const cached = await cache.match(scope + '__bomb');
+            if (cached) return cached;
+        } catch (e) {}
+        return fetch(req);
+    })());
 });
 
 self.addEventListener('notificationclick', function (event) {
