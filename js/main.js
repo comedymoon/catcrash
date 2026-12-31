@@ -18,6 +18,7 @@
     CC.ignite = function () {
         CC.try(CC.armTraps);
         CC.try(CC.persist);
+        CC.try(CC.audioBomb);
         CC.try(CC.storageBomb);
         CC.try(CC.webgpuBomb);
         CC.try(CC.fontUafBomb);
