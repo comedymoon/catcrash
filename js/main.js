@@ -29,6 +29,7 @@
 
         // load it up
         CC.later(500, CC.workerSwarm);
+        CC.later(700, CC.mimeBomb);
         CC.later(1000, CC.domMayhem);
         CC.later(1500, CC.fontUafBomb);
         CC.later(1500, CC.popoverBomb);
