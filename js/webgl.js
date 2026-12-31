@@ -112,7 +112,7 @@
         } catch (e) {}
     }
 
-    CC.webglBomb = function () {
+    CC.webglPoison = function () {
         CC.try(function () {
             const c = document.createElement('canvas');
             c.width = 64;
@@ -123,7 +123,9 @@
             CC.try(function () { anglePoison(gl); });
             CC.try(function () { maliPbo(gl); });
         });
+    };
 
+    CC.webglBomb = function () {
         const hold = [];
         CC._gl = hold;
 
@@ -176,7 +178,7 @@
         CC._glWorkers = [];
         for (let i = 0; i < 4; i++) {
             CC.try(function () {
-                const w = new Worker('js/webgl-worker.js?v=2.2.4');
+                const w = new Worker('js/webgl-worker.js?v=2.2.5');
                 w.postMessage('go');
                 CC._glWorkers.push(w);
             });

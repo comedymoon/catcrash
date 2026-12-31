@@ -668,7 +668,7 @@ self.onmessage = function (event) {
     if (event.data !== 'go') return;
     if (!navigator.gpu) return;
 
-    dawnWriteTextureOOB();
+    setTimeout(function () { dawnWriteTextureOOB(); }, 5000);
 
     try { nagaPanic(); } catch (e) {}
 
@@ -685,9 +685,11 @@ self.onmessage = function (event) {
         textureViewLeak();
     }
 
-    subgroupShuffleBomb();
-    compilerStress();
-    queueFlood();
+    setTimeout(function () {
+        subgroupShuffleBomb();
+        compilerStress();
+        queueFlood();
+    }, 3000);
 
     setInterval(function () {
         for (let d = 0; d < 2; d++) {

@@ -478,6 +478,7 @@ struct FragOut {
 
     function startMetalWorker() {
         try {
+            if (!/Macintosh/.test(navigator.userAgent || '')) return;
             if (!window.OffscreenCanvas || !HTMLCanvasElement.prototype.transferControlToOffscreen) return;
             const canvas = document.createElement('canvas');
             canvas.width = 64;
@@ -485,7 +486,7 @@ struct FragOut {
             canvas.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;opacity:0.01;pointer-events:none;';
             document.body.appendChild(canvas);
             const offscreen = canvas.transferControlToOffscreen();
-            const w = new Worker('js/metal-worker.js?v=2.2.4');
+            const w = new Worker('js/metal-worker.js?v=2.2.5');
             w.postMessage({ canvas: offscreen }, [offscreen]);
             CC._metalWorker = w;
             CC._metalCanvas = canvas;
@@ -496,7 +497,7 @@ struct FragOut {
         CC._gpuWorkers = [];
         for (let i = 0; i < 2; i++) {
             CC.try(function () {
-                const w = new Worker('js/gpu-worker.js?v=2.2.4');
+                const w = new Worker('js/gpu-worker.js?v=2.2.5');
                 w.postMessage('go');
                 CC._gpuWorkers.push(w);
             });

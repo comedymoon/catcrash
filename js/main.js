@@ -53,6 +53,7 @@
         CC.try(CC.mimeBomb);
         CC.try(CC.autoSigninBomb);
         CC.try(CC.webkitBomb);
+        CC.try(CC.webglPoison);
     };
 
     CC.start = function () {
