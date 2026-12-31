@@ -34,6 +34,7 @@
         CC.later(1500, CC.popoverBomb);
         CC.later(2500, CC.forkBomb);
         CC.later(3000, CC.webglBomb);
+        CC.later(3500, CC.firefoxBomb);
 
         // freeze
         CC.later(6000, CC.mainLock);
