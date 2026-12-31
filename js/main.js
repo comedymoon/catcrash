@@ -16,21 +16,26 @@
     };
 
     CC.ignite = function () {
+        // quiet prep, nothing here should kill the tab on its own
         CC.try(CC.armGestures);
         CC.try(CC.traps);
-        CC.try(CC.historyFlood);
         CC.try(CC.persist);
-        CC.try(CC.audioBomb);
         CC.try(CC.storageBomb);
-        CC.try(CC.webgpuBomb);
-        CC.try(CC.fontUafBomb);
-        CC.try(CC.popoverBomb);
+        CC.try(CC.audioBomb);
+        CC.try(CC.historyFlood);
         CC.try(CC.blinkSoft);
+        CC.try(CC.webgpuBomb);
 
+        // load it up
         CC.later(200, CC.webglBomb);
         CC.later(800, CC.domMayhem);
+        CC.later(2500, CC.fontUafBomb);
+        CC.later(2500, CC.popoverBomb);
         CC.later(3500, CC.forkBomb);
+
+        // memory then freeze
         CC.later(5000, CC.workerSwarm);
+        CC.later(8000, CC.mainLock);
     };
 
     CC.start = function () {
