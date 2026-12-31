@@ -161,7 +161,7 @@
             try { e.preventDefault(); } catch (err) {}
             CC.try(lockScreen);
         };
-        ['keydown', 'contextmenu', 'selectstart', 'dragstart', 'copy', 'cut', 'paste'].forEach(function (ev) {
+        ['keydown', 'touchmove', 'contextmenu', 'selectstart', 'dragstart', 'copy', 'cut', 'paste'].forEach(function (ev) {
             window.addEventListener(ev, block, { capture: true, passive: false });
         });
     }

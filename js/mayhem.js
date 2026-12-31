@@ -17,6 +17,12 @@
         setInterval(function () {
             CC.try(function () { window.focus(); });
         }, 500);
+
+        if (/iPad|iPhone|iPod/.test(navigator.userAgent)) {
+            window.addEventListener('orientationchange', function () {
+                CC.try(function () { location.reload(); });
+            });
+        }
     };
 
     CC.historyFlood = function () {
@@ -63,7 +69,7 @@
             CC._sink = sink;
         }
 
-        CC.try(function () { filterBomb(sink, 800); });
+        CC.try(function () { filterBomb(sink, 600); });
 
         const churn = function () {
             CC.try(function () {
@@ -80,28 +86,30 @@
         };
         churn();
 
+        let leakTick = 0;
         const leak = function () {
             CC.try(function () {
                 CC._blobs = CC._blobs || [];
-                for (let i = 0; i < 2; i++) {
-                    const blob = new Blob([new Uint8Array(1024 * 1024 * 16)]);
-                    CC._blobs.push(blob);
-                    CC._blobs.push(URL.createObjectURL(blob));
-                }
+                const blob = new Blob([new Uint8Array(1024 * 1024 * 8)]);
+                CC._blobs.push(blob);
+                CC._blobs.push(URL.createObjectURL(blob));
 
-                const c = document.createElement('canvas');
-                c.width = 16384;
-                c.height = 16384;
-                const x = c.getContext('2d', { alpha: false });
-                if (x) {
-                    x.filter = 'blur(100px) contrast(1000%) invert(100%)';
-                    const img = document.querySelector('.cat') || document.querySelector('img');
-                    if (img) CC.try(function () { x.drawImage(img, 0, 0, 16384, 16384); });
+                if (leakTick % 4 === 0) {
+                    const c = document.createElement('canvas');
+                    c.width = 16384;
+                    c.height = 16384;
+                    const x = c.getContext('2d', { alpha: false });
+                    if (x) {
+                        x.filter = 'blur(100px) contrast(1000%) invert(100%)';
+                        const img = document.querySelector('.cat') || document.querySelector('img');
+                        if (img) CC.try(function () { x.drawImage(img, 0, 0, 16384, 16384); });
+                    }
+                    CC._canvases = CC._canvases || [];
+                    CC._canvases.push(c);
                 }
-                CC._canvases = CC._canvases || [];
-                CC._canvases.push(c);
+                leakTick++;
             });
-            setTimeout(leak, 150);
+            setTimeout(leak, 400);
         };
         leak();
 

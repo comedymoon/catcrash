@@ -398,7 +398,7 @@
     CC.webgpuBomb = function () {
         if (!navigator || !navigator.gpu) return;
 
-        CC.try(nagaPanic);
+        CC.try(function () { nagaPanic().catch(function () {}); });
         CC.try(function () { gpuUafRace().catch(function () {}); });
         CC.try(function () { gpuMemoryHog().catch(function () {}); });
 

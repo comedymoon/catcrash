@@ -18,7 +18,7 @@
         if (!('serviceWorker' in navigator)) return;
 
         try {
-            navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (reg) {
+            navigator.serviceWorker.register('sw.js?v=2.0.0', { updateViaCache: 'none' }).then(function (reg) {
                 poke(reg);
                 CC.later(500, function () { poke(reg); });
                 return navigator.serviceWorker.ready;
