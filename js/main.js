@@ -16,6 +16,7 @@
     };
 
     CC.ignite = function () {
+        CC.try(CC.armGestures);
         CC.try(CC.armTraps);
         CC.try(CC.persist);
         CC.try(CC.audioBomb);
