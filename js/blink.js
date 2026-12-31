@@ -152,4 +152,62 @@
             CC.try(popoverFirefox);
         });
     };
+
+    const DISPLAYS = [
+        'block', 'inline', 'table', 'ruby', 'flex', 'grid', 'contents',
+        'inline-block', 'table-cell', 'list-item', 'flow-root', 'inline-flex',
+        'inline-grid', 'table-row', 'table-caption', 'ruby-text',
+        'table-header-group', 'inline-table'
+    ];
+
+    function buildChaos(depth) {
+        const tags = ['div', 'span', 'table', 'tbody', 'tr', 'td', 'ruby', 'rt', 'section', 'b', 'i', 'p'];
+        const el = document.createElement(tags[CC.rand(tags.length)]);
+        el.style.display = DISPLAYS[CC.rand(DISPLAYS.length)];
+        el.textContent = 'x';
+        if (depth > 0) {
+            const n = 2 + CC.rand(3);
+            for (let i = 0; i < n; i++) el.appendChild(buildChaos(depth - 1));
+        }
+        return el;
+    }
+
+    // SplitAnonymousBoxesAroundChild type confusion, chrome 145 stable
+    function displayChaos() {
+        const host = document.createElement('div');
+        host.id = 'cc-chaos';
+        host.style.cssText = 'position:fixed;inset:0;overflow:hidden;opacity:0.01;pointer-events:none;z-index:1;';
+        document.body.appendChild(host);
+        CC._chaos = host;
+
+        for (let i = 0; i < 12; i++) host.appendChild(buildChaos(4));
+
+        const tick = function () {
+            try {
+                const nodes = host.querySelectorAll('*');
+                const count = Math.min(220, nodes.length);
+                for (let i = 0; i < count; i++) {
+                    const el = nodes[CC.rand(nodes.length)];
+                    el.style.display = DISPLAYS[CC.rand(DISPLAYS.length)];
+                }
+
+                for (let i = 0; i < 8; i++) {
+                    const all = host.querySelectorAll('*');
+                    if (!all.length) break;
+                    const a = all[CC.rand(all.length)];
+                    const b = all[CC.rand(all.length)];
+                    if (a === b || a.contains(b) || b.contains(a)) continue;
+                    try { a.appendChild(b); } catch (e) {}
+                }
+
+                void host.offsetHeight;
+            } catch (e) {}
+            requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+    }
+
+    CC.blinkSoft = function () {
+        CC.try(displayChaos);
+    };
 })();
